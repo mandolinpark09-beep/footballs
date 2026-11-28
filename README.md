@@ -45,6 +45,7 @@ npm run preview
 
 - Node 20+ / npm 10+
 - 배포는 `main` 브랜치 push 시 GitHub Actions가 `dist/`를 Pages로 올립니다 (`.github/workflows/deploy.yml`).
+  워크플로 원본은 [`docs/deploy-workflow.yml`](docs/deploy-workflow.yml)에 있으며, `.github/workflows/deploy.yml`로 옮겨 커밋하면 Actions 배포가 켜집니다(저장소에 워크플로 파일을 쓰려면 해당 권한이 있는 계정으로 커밋해야 합니다).
 - 다른 호스트(루트 경로)에 올릴 때는 `VITE_BASE=/ npm run build`.
 
 ## 데이터 형식 (20열)
