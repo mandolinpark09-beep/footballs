@@ -31,7 +31,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
   return (
     <div className="min-h-screen bg-bg text-text">
-      <header className="sticky top-0 z-30 border-b border-linec bg-sidebar/95 backdrop-blur">
+      <header className="app-header sticky top-0 z-30 border-b border-linec bg-sidebar/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1500px] items-center gap-3 px-3 py-2 md:px-5">
           <NavLink to="/" className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-pitch">
@@ -68,7 +68,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-[1500px] px-3 pb-24 pt-3 md:px-5 md:pb-8">{children}</main>
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-linec bg-sidebar/95 backdrop-blur md:hidden">
+      <nav className="app-nav fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-linec bg-sidebar/95 backdrop-blur md:hidden">
         <NavLink to="/" end className={({ isActive }) => `flex min-h-[56px] flex-col items-center justify-center text-[11px] ${isActive ? 'text-text' : 'text-muted'}`}>
           <span aria-hidden>⌂</span>홈
         </NavLink>
