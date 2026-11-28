@@ -4,3 +4,5 @@ dist-root
 *.local
 .DS_Store
 .vite
+test/full.csv
+test/*.mjs
