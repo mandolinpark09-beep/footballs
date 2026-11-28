@@ -5,7 +5,7 @@
 경기 영상·위치 데이터를 지도자가 바로 쓸 수 있는 **그림과 문장**으로 바꿔 주는 축구 전술 분석 웹앱입니다.
 축구장 105×68 위에 선수 배치·움직임·공간을 다시 그리고, 모든 문장에 근거 수치와 장면(초) 링크를 붙입니다.
 
-- 라이브: https://mandolinpark09-beep.github.io/footballs/
+- 라이브: https://mandolinpark09-beep.github.io/footballs/ — **현재 404**입니다. 저장소가 private이고 GitHub Free 플랜에서는 private 저장소에 Pages를 켤 수 없습니다(활성화 API도 앱 권한 밖). 빌드 산출물은 `gh-pages` 브랜치에 준비되어 있어, GitHub Pro로 바꾸거나 저장소를 public으로 전환한 뒤 Settings → Pages에서 소스를 고르면 바로 공개됩니다.
 - 저장소: https://github.com/mandolinpark09-beep/footballs
 - 설계서: [`docs/tactiq-spec.md`](docs/tactiq-spec.md)
 
