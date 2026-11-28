@@ -21,7 +21,7 @@ cp -r /workspace/tactiq/dist/. .
 # Pages must not run Jekyll over the bundle
 touch .nojekyll
 git add -A
-git -c user.email=mandolin.park.09@gmail.com -c user.name=mandolin commit -q -m "deploy: TactiQ 1.0 build"
+git -c user.email=362197721+mandolinpark09-beep@users.noreply.github.com -c user.name=mandolin commit -q -m "deploy: TactiQ 1.0 build"
 git push "$REPO_URL" gh-pages
 cd /workspace/tactiq
 git worktree remove --force "$WT"

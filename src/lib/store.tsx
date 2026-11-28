@@ -46,7 +46,7 @@ interface StoreValue {
 
 const StoreCtx = createContext<StoreValue | null>(null);
 
-const SAMPLE_NAME = '샘플 경기 · 도림고 vs 상대 (검출 데이터 0–95초)';
+const SAMPLE_NAME = '샘플 경기 · 우리 팀 vs 상대 (검출 데이터 0–95초)';
 
 function newMeta(partial: Partial<MatchMeta>): MatchMeta {
   const now = Date.now();
@@ -58,7 +58,7 @@ function newMeta(partial: Partial<MatchMeta>): MatchMeta {
     competition: '',
     ourScore: null,
     oppScore: null,
-    ourTeam: '도림고',
+    ourTeam: '우리 팀',
     formation: '4-2-3-1',
     videoUrl: '',
     source: 'manual',
