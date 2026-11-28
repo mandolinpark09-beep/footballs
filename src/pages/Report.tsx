@@ -26,7 +26,12 @@ export default function Report() {
     if (!reportRef.current) return;
     setBusy(true);
     try {
-      const url = await toPng(reportRef.current, { pixelRatio: 2, backgroundColor: '#f3f7fb' });
+      const url = await toPng(reportRef.current, {
+        pixelRatio: 2,
+        backgroundColor: '#f3f7fb',
+        // keep screen-only helpers (countdown timer) out of the shared image
+        filter: (node) => !(node instanceof HTMLElement && node.classList.contains('no-print')),
+      });
       const a = document.createElement('a');
       a.href = url;
       a.download = `tactiq_report_${match.meta.id}.png`;
