@@ -5,6 +5,7 @@ import QualityPanel from '../components/QualityPanel';
 import { downloadText } from '../lib/storage';
 import type { Identity, TeamKey } from '../lib/types';
 import { TEAM_COLOR, TEAM_NAME } from '../components/Pitch';
+import NoMatch from '../components/NoMatch';
 
 type SortKey = 'count' | 'id' | 'jersey' | 'conf' | 'duration';
 
@@ -46,9 +47,7 @@ export default function Roster() {
     return sorted;
   }, [merged, teamFilter, onlyNamed, q, sort]);
 
-  if (!match) {
-    return <div className="rounded-card border border-linec bg-card p-6 text-sm">경기를 먼저 불러오세요.</div>;
-  }
+  if (!match) return <NoMatch need="선수 식별" />;
 
   const total = stats.length;
   const named = Object.values(match.editable.identity).filter((i) => i.jersey).length;

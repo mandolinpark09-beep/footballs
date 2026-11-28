@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { cellLabel, heatGrid, windowMetrics, formatClock, type Grid } from '../lib/metrics';
 import type { TeamKey } from '../lib/types';
 import { TEAM_COLOR, TEAM_NAME } from '../components/Pitch';
+import NoMatch from '../components/NoMatch';
 
 function GridView({ grid, color, title, showEmpty }: { grid: Grid; color: string; title: string; showEmpty?: boolean }) {
   const top3 = [...grid.values.map((v, i) => ({ v, i }))].sort((a, b) => b.v - a.v).slice(0, 3);
@@ -69,9 +70,7 @@ export default function Space() {
     };
   }, [match, duration, split, teamSel]);
 
-  if (!match || !grids) {
-    return <div className="rounded-card border border-linec bg-card p-6 text-sm">경기를 먼저 불러오세요. <a className="text-teamB underline" href="#/">홈으로</a></div>;
-  }
+  if (!match || !grids) return <NoMatch need="공간 분석" />;
 
   const rows = [
     { k: '가로 폭 (m)', a: grids.wEarly.A?.width, b: grids.wLate.A?.width, c: grids.wEarly.B?.width, d: grids.wLate.B?.width },

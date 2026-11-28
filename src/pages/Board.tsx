@@ -5,6 +5,7 @@ import Timeline from '../components/Timeline';
 import InsightList from '../components/InsightList';
 import MetricCard from '../components/MetricCard';
 import QualityPanel from '../components/QualityPanel';
+import NoMatch from '../components/NoMatch';
 import { useMetrics, useStore } from '../lib/store';
 import { frameDataAt, formatClock, heatGrid, trailsAt, PITCH_L } from '../lib/metrics';
 import type { TeamKey } from '../lib/types';
@@ -108,7 +109,9 @@ export default function Board() {
   const heatKey = Math.floor(t);
   const heatValues = useMemo(() => {
     if (!match || !showHeat) return null;
-    return heatGrid(match.rows, heatTeam, 12, 8, Math.max(0, heatKey - 60), heatKey).values;
+    const from = Math.max(0, heatKey - 45);
+    const to = Math.min(match.index.duration, heatKey + 45);
+    return heatGrid(match.rows, heatTeam, 12, 8, from, to).values;
   }, [match, showHeat, heatTeam, heatKey]);
 
   const timelineWindows = useMemo(() => {
@@ -116,14 +119,7 @@ export default function Board() {
     return match.editable.scenes.filter((s) => s.kind === 'problem').map((s) => ({ t0: Math.max(0, s.t - 5), t1: s.t + 5 }));
   }, [match]);
 
-  if (!match) {
-    return (
-      <div className="rounded-card border border-linec bg-card p-6 text-center">
-        <p className="text-sm">불러온 경기가 없습니다.</p>
-        <p className="mt-1 text-[12px] text-muted">홈에서 샘플 경기나 CSV로 시작하세요.</p>
-      </div>
-    );
-  }
+  if (!match) return <NoMatch need="전술 보드" />;
 
   const seek = (next: number) => setT(Math.min(duration, Math.max(0, next)));
 
@@ -453,6 +449,13 @@ export default function Board() {
                 <span className="inline-flex items-center gap-1">
                   <span className="inline-block h-0 w-0 border-x-[5px] border-b-[8px] border-x-transparent" style={{ borderBottomColor: TEAM_COLOR.U }} /> 미분류
                 </span>
+                {showHeat && (
+                  <span className="inline-flex items-center gap-1">
+                    적음
+                    <span className="inline-block h-2 w-16 rounded" style={{ background: 'linear-gradient(90deg,rgba(29,107,138,0.35),rgba(66,197,138,0.6),rgba(246,211,101,0.7),rgba(255,92,92,0.85))' }} />
+                    많음 (±45초)
+                  </span>
+                )}
               </span>
             </div>
           </div>

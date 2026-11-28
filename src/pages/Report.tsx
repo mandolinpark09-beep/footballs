@@ -5,6 +5,7 @@ import { frameDataAt, formatClock, metricsFor, PITCH_L } from '../lib/metrics';
 import Pitch from '../components/Pitch';
 import CountdownTimer from '../components/Timer';
 import { downloadText } from '../lib/storage';
+import NoMatch from '../components/NoMatch';
 
 export default function Report() {
   const { match, setSummaryLine, setCard, setInsightText, regenerate } = useStore();
@@ -19,9 +20,7 @@ export default function Report() {
     [match],
   );
 
-  if (!match) {
-    return <div className="rounded-card border border-linec bg-card p-6 text-sm">경기를 먼저 불러오세요.</div>;
-  }
+  if (!match) return <NoMatch need="리포트" />;
 
   const exportPng = async () => {
     if (!reportRef.current) return;

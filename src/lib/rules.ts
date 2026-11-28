@@ -103,6 +103,33 @@ export function analyze(index: DataIndex, quality: QualityReport, identity: Reco
     });
   }
 
+  // ---------- Rule 1b: team width swing through the match ----------
+  const widthSeries = ws.map((w) => ({ t: (w.t0 + w.t1) / 2, v: w.m.A?.width ?? null })).filter((x) => x.v !== null) as { t: number; v: number }[];
+  if (widthSeries.length >= 4) {
+    const widest = widthSeries.reduce((a, b) => (b.v > a.v ? b : a));
+    const tightest = widthSeries.reduce((a, b) => (b.v < a.v ? b : a));
+    const swing = r1(widest.v - tightest.v);
+    if (swing >= 18) {
+      const s = addScene(Math.round(tightest.t), `폭이 좁아진 ${r1(tightest.v)}m 구간`);
+      insights.push({
+        id: 'ins_width_swing',
+        layer: 'observation',
+        text: `우리 팀 가로 폭이 가장 넓을 때 ${r1(widest.v)}m(${clock(widest.t)})에서 가장 좁을 때 ${r1(tightest.v)}m(${clock(tightest.t)})까지 ${swing}m 변동했습니다. 프레임당 관측이 ${(ws.find((w) => Math.abs((w.t0 + w.t1) / 2 - tightest.t) < 1)?.m.A?.n ?? 0).toFixed(1)}명이라 폭 값은 검출 누락에 흔들릴 수 있습니다.`,
+        metricRefs: ['team_width'],
+        sceneRefs: [s.id],
+        confidence: approx,
+      });
+      insights.push({
+        id: 'ins_width_swing_i',
+        layer: 'interpretation',
+        text: `폭이 좁아진 구간은 전진 경로가 중앙에 몰렸을 수 있습니다. 훈련 제안: 터치라인 5m 존을 표시하고 한 번의 전환마다 반대편 윙어에게 15m 이상 패스를 요구하는 폭 유지 게임.`,
+        metricRefs: ['team_width'],
+        sceneRefs: [s.id],
+        confidence: approx,
+      });
+    }
+  }
+
   // ---------- Rule 2: line break ----------
   const gapRun = longestRun(ws, (w) => (w.m.A?.lineGap ?? 0) > 12);
   if (gapRun.length >= 2) {
@@ -135,27 +162,40 @@ export function analyze(index: DataIndex, quality: QualityReport, identity: Reco
     });
   }
 
-  // ---------- Rule 3: block too deep ----------
-  const deepRun = longestRun(ws, (w) => (w.m.A?.blockX ?? 99) < 30 && w.m.possB > 0.58);
-  if (deepRun.length >= 2) {
-    const w = deepRun.reduce((a, b) => ((b.m.A?.blockX ?? 99) < (a.m.A?.blockX ?? 99) ? b : a));
-    const s = addScene(Math.round((w.t0 + w.t1) / 2), `내려앉은 블록 ${r1(w.m.A?.blockX ?? 0)}m`);
-    insights.push({
-      id: 'ins_block',
-      layer: 'observation',
-      text: `${clock(deepRun[0].t0)}–${clock(deepRun[deepRun.length - 1].t1)} 우리 수비 블록 평균 높이가 ${r1(w.m.A?.blockX ?? 0)}m로 내려앉았고, 같은 구간 상대 검출 비중이 ${Math.round(w.m.possB * 100)}%였습니다.`,
-      metricRefs: ['block_height'],
-      sceneRefs: [s.id],
-      confidence: approx,
-    });
-    insights.push({
-      id: 'ins_block_i',
-      layer: 'interpretation',
-      text: `블록이 낮으면 회복 후 역습 거리가 길어집니다. 훈련 제안: 우리 진영 30m 존에서 볼 회수 후 8초 내 슈팅 마무리하는 전환 드릴.`,
-      metricRefs: ['block_height'],
-      sceneRefs: [s.id],
-      confidence: approx,
-    });
+  // ---------- Rule 3: block dropped unusually deep within this match ----------
+  const blockSeries = ws.map((w) => ({ t: (w.t0 + w.t1) / 2, v: w.m.A?.blockX ?? null })).filter((x) => x.v !== null) as { t: number; v: number }[];
+  if (blockSeries.length >= 4) {
+    const avgBlock = blockSeries.reduce((a, b) => a + b.v, 0) / blockSeries.length;
+    const lowest = blockSeries.reduce((a, b) => (b.v < a.v ? b : a));
+    const highest = blockSeries.reduce((a, b) => (b.v > a.v ? b : a));
+    if (lowest.v < avgBlock - 8 && lowest.v < 45) {
+      const s = addScene(Math.round(lowest.t), `블록 하강 ${r1(lowest.v)}m`);
+      const drop = r1(avgBlock - lowest.v);
+      insights.push({
+        id: 'ins_block',
+        layer: 'observation',
+        text: `${clock(lowest.t - 15)}–${clock(lowest.t + 15)} 우리 수비 블록이 이 경기 평균(${r1(avgBlock)}m)보다 ${drop}m 내려간 ${r1(lowest.v)}m였습니다. 가장 높았던 구간은 ${clock(highest.t)}의 ${r1(highest.v)}m입니다.`,
+        metricRefs: ['block_height'],
+        sceneRefs: [s.id],
+        confidence: approx,
+      });
+      insights.push({
+        id: 'ins_block_h',
+        layer: 'hypothesis',
+        text: `블록이 내려간 구간은 상대에게 공을 내준 시간대일 가능성이 있습니다(볼 소유 데이터 없음 → 추정). 같은 시간대 상대 검출 비중은 ${Math.round((ws.find((w) => Math.abs((w.t0 + w.t1) / 2 - lowest.t) < 1)?.m.possB ?? 0.5) * 100)}%였습니다.`,
+        metricRefs: ['block_height'],
+        sceneRefs: [s.id],
+        confidence: 'low',
+      });
+      insights.push({
+        id: 'ins_block_i',
+        layer: 'interpretation',
+        text: `블록이 낮아지면 회복 후 역습 거리가 길어집니다. 훈련 제안: 우리 진영 30m 존에서 볼 회수 후 8초 안에 슈팅까지 가는 전환 드릴(수비 라인은 30m 이상 유지 규칙).`,
+        metricRefs: ['block_height'],
+        sceneRefs: [s.id],
+        confidence: approx,
+      });
+    }
   }
 
   // ---------- Rule 4: space concentration ----------
@@ -249,7 +289,7 @@ function playerCardsFrom(
   }
   const list = [...byId.values()].sort((a, b) => b.n - a.n).slice(0, 6);
   const sceneRef = scenes[0]?.id ? [scenes[0].id] : [];
-  return list.map((s) => {
+  return list.map((s, rank) => {
     const ident = identity[String(s.id)];
     const label = ident?.jersey
       ? `#${ident.jersey}${ident.name ? ` ${ident.name}` : ''}`
@@ -261,7 +301,7 @@ function playerCardsFrom(
     return {
       player: label,
       jersey: ident?.jersey ?? '',
-      praise: `관측 ${s.n}회로 이 경기에서 가장 많이 잡힌 상위 선수 중 한 명입니다. 화면 환산 이동 거리 ${Math.round(s.dist)}m · 평균 위치 ${zone} ${lane}.`,
+      praise: `관측 ${s.n}회(이 경기 ${rank + 1}위)로 꾸준히 잡힌 선수입니다. 화면 환산 이동 거리 ${Math.round(s.dist)}m · 평균 위치 ${zone} ${lane}.`,
       improve: `평균 위치(${zone})에서 ${zone === '공격 1/3' ? '수비 전환 시 복귀 거리가 길어질 수 있습니다' : '전진 관여를 늘릴 여지가 있습니다'}. Track ID 단편화로 일부 구간이 누락됐을 수 있으니 영상으로 확인하세요.`,
       sceneRefs: sceneRef,
     };
