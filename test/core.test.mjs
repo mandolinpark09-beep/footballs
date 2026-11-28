@@ -5,7 +5,7 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
-  get: (a2, b) => (typeof require !== "undefined" ? require : a2)[b]
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
 }) : x)(function(x) {
   if (typeof require !== "undefined") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + x + '" is not supported');
@@ -109,20 +109,20 @@ var require_papaparse = __commonJS({
           _config.downloadTimeout = downloadTimeout;
         }
         if (_config.worker && Papa2.WORKERS_SUPPORTED) {
-          var w2 = newWorker();
-          w2.userStep = _config.step;
-          w2.userChunk = _config.chunk;
-          w2.userComplete = _config.complete;
-          w2.userError = _config.error;
+          var w = newWorker();
+          w.userStep = _config.step;
+          w.userChunk = _config.chunk;
+          w.userComplete = _config.complete;
+          w.userError = _config.error;
           _config.step = isFunction(_config.step);
           _config.chunk = isFunction(_config.chunk);
           _config.complete = isFunction(_config.complete);
           _config.error = isFunction(_config.error);
           delete _config.worker;
-          w2.postMessage({
+          w.postMessage({
             input: _input,
             config: _config,
-            workerId: w2.id
+            workerId: w.id
           });
           return;
         }
@@ -211,7 +211,7 @@ var require_papaparse = __commonJS({
           }
         }
         function serialize(fields, data, skipEmptyLines) {
-          var csv2 = "";
+          var csv = "";
           if (typeof fields === "string")
             fields = JSON.parse(fields);
           if (typeof data === "string")
@@ -221,11 +221,11 @@ var require_papaparse = __commonJS({
           if (hasHeader && _writeHeader) {
             for (var i = 0; i < fields.length; i++) {
               if (i > 0)
-                csv2 += _delimiter;
-              csv2 += safe(fields[i], i);
+                csv += _delimiter;
+              csv += safe(fields[i], i);
             }
             if (data.length > 0)
-              csv2 += _newline;
+              csv += _newline;
           }
           for (var row = 0; row < data.length; row++) {
             var maxCol = hasHeader ? fields.length : data[row].length;
@@ -245,16 +245,16 @@ var require_papaparse = __commonJS({
             if (!emptyLine) {
               for (var col = 0; col < maxCol; col++) {
                 if (col > 0 && !nullLine)
-                  csv2 += _delimiter;
+                  csv += _delimiter;
                 var colIdx = hasHeader && dataKeyedByField ? fields[col] : col;
-                csv2 += safe(data[row][colIdx], col);
+                csv += safe(data[row][colIdx], col);
               }
               if (row < data.length - 1 && (!skipEmptyLines || maxCol > 0 && !nullLine)) {
-                csv2 += _newline;
+                csv += _newline;
               }
             }
           }
-          return csv2;
+          return csv;
         }
         function safe(str, col) {
           if (typeof str === "undefined" || str === null)
@@ -807,8 +807,8 @@ var require_papaparse = __commonJS({
         function fillHeaderFields() {
           if (!_results)
             return;
-          function addHeader(header2) {
-            _fields.push(header2);
+          function addHeader(header) {
+            _fields.push(header);
           }
           if (Array.isArray(_results.data[0])) {
             for (var i = 0; needsHeaderRow() && i < _results.data.length; i++)
@@ -976,11 +976,11 @@ var require_papaparse = __commonJS({
           if (!input)
             return returnable();
           if (fastMode || fastMode !== false && input.indexOf(quoteChar) === -1) {
-            var rows2 = input.split(newline);
-            for (var i = 0; i < rows2.length; i++) {
-              row = rows2[i];
+            var rows = input.split(newline);
+            for (var i = 0; i < rows.length; i++) {
+              row = rows[i];
               cursor += row.length;
-              if (i !== rows2.length - 1)
+              if (i !== rows.length - 1)
                 cursor += newline.length;
               else if (ignoreLastRow)
                 return returnable();
@@ -1118,10 +1118,10 @@ var require_papaparse = __commonJS({
             data.push(row2);
             lastCursor = cursor;
           }
-          function extraSpaces(index2) {
+          function extraSpaces(index) {
             var spaceLength = 0;
-            if (index2 !== -1) {
-              var textBetweenClosingQuoteAndIndex = input.substring(quoteSearch + 1, index2);
+            if (index !== -1) {
+              var textBetweenClosingQuoteAndIndex = input.substring(quoteSearch + 1, index);
               if (textBetweenClosingQuoteAndIndex && textBetweenClosingQuoteAndIndex.trim() === "") {
                 spaceLength = textBetweenClosingQuoteAndIndex.length;
               }
@@ -1153,29 +1153,29 @@ var require_papaparse = __commonJS({
               const usedHeaders = new Set(result);
               let duplicateHeaders = false;
               for (let i2 = 0; i2 < result.length; i2++) {
-                let header2 = stripBom(result[i2]);
+                let header = stripBom(result[i2]);
                 if (isFunction(config.transformHeader))
-                  header2 = config.transformHeader(header2, i2);
-                if (!headerCount[header2]) {
-                  headerCount[header2] = 1;
-                  result[i2] = header2;
+                  header = config.transformHeader(header, i2);
+                if (!headerCount[header]) {
+                  headerCount[header] = 1;
+                  result[i2] = header;
                 } else {
                   let newHeader;
-                  let suffixCount = headerCount[header2];
+                  let suffixCount = headerCount[header];
                   do {
-                    newHeader = `${header2}_${suffixCount}`;
+                    newHeader = `${header}_${suffixCount}`;
                     suffixCount++;
                   } while (usedHeaders.has(newHeader));
                   usedHeaders.add(newHeader);
                   result[i2] = newHeader;
-                  headerCount[header2]++;
+                  headerCount[header]++;
                   duplicateHeaders = true;
                   if (renamedHeaders === null) {
                     renamedHeaders = {};
                   }
-                  renamedHeaders[newHeader] = header2;
+                  renamedHeaders[newHeader] = header;
                 }
-                usedHeaders.add(header2);
+                usedHeaders.add(header);
               }
               if (duplicateHeaders) {
                 console.warn("Duplicate headers found and renamed.");
@@ -1212,11 +1212,11 @@ var require_papaparse = __commonJS({
         if (!Papa2.WORKERS_SUPPORTED)
           return false;
         var workerUrl = getWorkerBlob();
-        var w2 = new global.Worker(workerUrl);
-        w2.onmessage = mainThreadReceivedMessage;
-        w2.id = workerIdCounter++;
-        workers[w2.id] = w2;
-        return w2;
+        var w = new global.Worker(workerUrl);
+        w.onmessage = mainThreadReceivedMessage;
+        w.id = workerIdCounter++;
+        workers[w.id] = w;
+        return w;
       }
       function mainThreadReceivedMessage(e) {
         var msg = e.data;
@@ -1306,6 +1306,7 @@ var require_papaparse = __commonJS({
 
 // test/core.test.ts
 import fs from "fs";
+import path from "path";
 
 // src/lib/csv.ts
 var import_papaparse = __toESM(require_papaparse(), 1);
@@ -1318,14 +1319,14 @@ function normalizeTeamLabel(raw) {
   if (s.includes("\uBBF8\uBD84\uB958") || s.includes("unknown") || s.includes("none") || s === "-1") return "U";
   return "U";
 }
-function buildQuality(rows2, labelCount2, skipped = 0) {
+function buildQuality(rows, labelCount, skipped = 0) {
   const idCount = /* @__PURE__ */ new Map();
   const frameSet = /* @__PURE__ */ new Set();
   const perFrame = /* @__PURE__ */ new Map();
   const teamCounts = { A: 0, B: 0, U: 0 };
   let confSum = 0;
   let minConf = 1;
-  for (const r of rows2) {
+  for (const r of rows) {
     idCount.set(r.id, (idCount.get(r.id) ?? 0) + 1);
     frameSet.add(r.frame);
     perFrame.set(r.frame, (perFrame.get(r.frame) ?? 0) + 1);
@@ -1333,7 +1334,7 @@ function buildQuality(rows2, labelCount2, skipped = 0) {
     confSum += r.conf;
     if (r.conf > 0 && r.conf < minConf) minConf = r.conf;
   }
-  const frames = [...frameSet].sort((a2, b) => a2 - b);
+  const frames = [...frameSet].sort((a, b) => a - b);
   let stepSum = 0;
   let stepN = 0;
   for (let i = 1; i < frames.length; i++) {
@@ -1347,17 +1348,17 @@ function buildQuality(rows2, labelCount2, skipped = 0) {
   const expectedFrames = frames.length ? (frames[frames.length - 1] - frames[0]) / step + 1 : 0;
   const frameCoverage = expectedFrames ? Math.min(1, frames.length / expectedFrames) : 0;
   const frameSizes = [...perFrame.values()];
-  const meanPerFrame = frameSizes.reduce((a2, b) => a2 + b, 0) / (frameSizes.length || 1);
+  const meanPerFrame = frameSizes.reduce((a, b) => a + b, 0) / (frameSizes.length || 1);
   const maxPerFrame = frameSizes.length ? Math.max(...frameSizes) : 0;
-  const perIdCounts = [...idCount.values()].sort((a2, b) => a2 - b);
+  const perIdCounts = [...idCount.values()].sort((a, b) => a - b);
   const medianPerId = perIdCounts.length ? perIdCounts[Math.floor(perIdCounts.length / 2)] : 0;
   const maxPerId = perIdCounts.length ? Math.max(...perIdCounts) : 0;
   const total = teamCounts.A + teamCounts.B + teamCounts.U;
   const bigger = Math.max(teamCounts.A, teamCounts.B);
   const teamBias = total ? Math.round(bigger / total * 100) : 0;
-  const meanConf = rows2.length ? confSum / rows2.length : 0;
+  const meanConf = rows.length ? confSum / rows.length : 0;
   const slotCoverage = Math.min(1, meanPerFrame / 22);
-  const duration = rows2.length ? rows2[rows2.length - 1].t - rows2[0].t : 0;
+  const duration = rows.length ? rows[rows.length - 1].t - rows[0].t : 0;
   const warnings = [];
   if (frameCoverage < 0.9)
     warnings.push(
@@ -1378,9 +1379,9 @@ function buildQuality(rows2, labelCount2, skipped = 0) {
   if (teamCounts.U > 0)
     warnings.push(`\uD300 \uBBF8\uBD84\uB958 ${teamCounts.U.toLocaleString()}\uD589 \u2014 \uD300 \uB77C\uBCA8\uC774 \uBE44\uC5B4 \uC788\uAC70\uB098 \uC54C \uC218 \uC5C6\uB294 \uAC12\uC785\uB2C8\uB2E4.`);
   if (skipped > 0) warnings.push(`\uC88C\uD45C\uAC00 \uBE44\uC5B4 \uC788\uC5B4 \uAC74\uB108\uB6F4 \uD589 ${skipped.toLocaleString()}\uAC1C.`);
-  const labelDistribution = [...labelCount2.entries()].sort((a2, b) => b[1] - a2[1]).slice(0, 6).map(([label, count]) => ({ label, count }));
+  const labelDistribution = [...labelCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, count]) => ({ label, count }));
   return {
-    rows: rows2.length,
+    rows: rows.length,
     frames: frames.length,
     trackIds: idCount.size,
     unclassifiedRows: teamCounts.U,
@@ -1415,7 +1416,7 @@ function aggTeam(points) {
     sy += p.y;
   }
   const n = points.length;
-  const xs = points.map((p) => p.x * PITCH_L).sort((a2, b) => a2 - b);
+  const xs = points.map((p) => p.x * PITCH_L).sort((a, b) => a - b);
   let compact = 0;
   if (n >= 2) {
     const sample = n > 10 ? points.filter((_, i) => i % Math.ceil(n / 10) === 0) : points;
@@ -1436,7 +1437,7 @@ function aggTeam(points) {
     for (let i = 1; i < xs.length; i++) lineGap = Math.max(lineGap, xs[i] - xs[i - 1]);
   }
   const deepest = xs.slice(0, Math.min(5, xs.length));
-  const blockX = deepest.reduce((a2, b) => a2 + b, 0) / (deepest.length || 1);
+  const blockX = deepest.reduce((a, b) => a + b, 0) / (deepest.length || 1);
   return {
     n,
     width: (maxX - minX) * PITCH_L,
@@ -1450,17 +1451,17 @@ function aggTeam(points) {
     blockHigh: deepest[deepest.length - 1] ?? 0
   };
 }
-function buildIndex(rows2, bucketSec = 30) {
+function buildIndex(rows, bucketSec = 30) {
   const frames = [];
   const aggs = [];
   let i = 0;
-  while (i < rows2.length) {
-    const key = rows2[i].frame;
-    const t = rows2[i].t;
+  while (i < rows.length) {
+    const key = rows[i].frame;
+    const t = rows[i].t;
     const start = i;
     const grouped = [];
-    while (i < rows2.length && rows2[i].frame === key) {
-      grouped.push(rows2[i]);
+    while (i < rows.length && rows[i].frame === key) {
+      grouped.push(rows[i]);
       i++;
     }
     frames.push({ t, start, end: i });
@@ -1471,15 +1472,15 @@ function buildIndex(rows2, bucketSec = 30) {
       U: aggTeam(grouped.filter((p) => p.team === "U"))
     });
   }
-  const duration = rows2.length ? rows2[rows2.length - 1].t - rows2[0].t : 0;
-  const t02 = rows2.length ? rows2[0].t : 0;
+  const duration = rows.length ? rows[rows.length - 1].t - rows[0].t : 0;
+  const t0 = rows.length ? rows[0].t : 0;
   const nBuckets = Math.max(1, Math.ceil(duration / bucketSec));
   const timeline = [];
   for (let b = 0; b < nBuckets; b++) {
-    timeline.push({ t0: t02 + b * bucketSec, t1: t02 + (b + 1) * bucketSec, a: 0, b: 0, ratio: 0.5 });
+    timeline.push({ t0: t0 + b * bucketSec, t1: t0 + (b + 1) * bucketSec, a: 0, b: 0, ratio: 0.5 });
   }
-  for (const r of rows2) {
-    const b = Math.min(nBuckets - 1, Math.floor((r.t - t02) / bucketSec));
+  for (const r of rows) {
+    const b = Math.min(nBuckets - 1, Math.floor((r.t - t0) / bucketSec));
     if (b < 0) continue;
     if (r.team === "A") timeline[b].a++;
     else if (r.team === "B") timeline[b].b++;
@@ -1488,47 +1489,47 @@ function buildIndex(rows2, bucketSec = 30) {
     const total = b.a + b.b;
     b.ratio = total ? b.a / total : 0.5;
   }
-  return { rows: rows2, frames, aggs, duration, timeline, bucketSec };
+  return { rows, frames, aggs, duration, timeline, bucketSec };
 }
 function meanAgg(list) {
   if (!list.length) return null;
   const keys = ["n", "width", "depth", "cx", "cy", "compact", "lineGap", "blockX", "blockLow", "blockHigh"];
   const out = {};
-  for (const k of keys) out[k] = list.reduce((s, a2) => s + a2[k], 0) / list.length;
+  for (const k of keys) out[k] = list.reduce((s, a) => s + a[k], 0) / list.length;
   return out;
 }
-function windowMetrics(index2, t02, t1) {
+function windowMetrics(index, t0, t1) {
   const A = [];
   const B = [];
-  let a2 = 0;
+  let a = 0;
   let b = 0;
-  for (const agg of index2.aggs) {
-    if (agg.t < t02 || agg.t > t1) continue;
+  for (const agg of index.aggs) {
+    if (agg.t < t0 || agg.t > t1) continue;
     if (agg.A) A.push(agg.A);
     if (agg.B) B.push(agg.B);
   }
-  for (const p of index2.rows) {
-    if (p.t < t02 || p.t > t1) continue;
-    if (p.team === "A") a2++;
+  for (const p of index.rows) {
+    if (p.t < t0 || p.t > t1) continue;
+    if (p.team === "A") a++;
     else if (p.team === "B") b++;
   }
-  const total = a2 + b;
+  const total = a + b;
   return {
-    t0: t02,
+    t0,
     t1,
     samples: A.length + B.length,
     A: meanAgg(A),
     B: meanAgg(B),
-    possA: total ? a2 / total : 0,
+    possA: total ? a / total : 0,
     possB: total ? b / total : 0
   };
 }
-function heatGrid(points, team, cols = 12, gridRows = 8, t02 = -Infinity, t1 = Infinity) {
+function heatGrid(points, team, cols = 12, gridRows = 8, t0 = -Infinity, t1 = Infinity) {
   const counts = new Array(cols * gridRows).fill(0);
   let total = 0;
   for (const p of points) {
     if (team !== "U" && p.team !== team) continue;
-    if (p.t < t02 || p.t > t1) continue;
+    if (p.t < t0 || p.t > t1) continue;
     const c = Math.min(cols - 1, Math.max(0, Math.floor(p.x * cols)));
     const r = Math.min(gridRows - 1, Math.max(0, Math.floor(p.y * gridRows)));
     counts[r * cols + c]++;
@@ -1538,9 +1539,9 @@ function heatGrid(points, team, cols = 12, gridRows = 8, t02 = -Infinity, t1 = I
   const values = counts.map((c) => total ? c / total : 0);
   return { cols, rows: gridRows, values, counts, max };
 }
-function playerStats(rows2) {
+function playerStats(rows) {
   const map = /* @__PURE__ */ new Map();
-  for (const r of rows2) {
+  for (const r of rows) {
     let s = map.get(r.id);
     if (!s) {
       s = {
@@ -1578,7 +1579,7 @@ function playerStats(rows2) {
   }
   const out = [];
   for (const s of map.values()) {
-    s.speeds.sort((a2, b) => a2 - b);
+    s.speeds.sort((a, b) => a - b);
     const p95 = s.speeds.length ? s.speeds[Math.min(s.speeds.length - 1, Math.floor(s.speeds.length * 0.95))] : 0;
     out.push({
       id: s.id,
@@ -1593,96 +1594,96 @@ function playerStats(rows2) {
       topSpeed: p95
     });
   }
-  return out.sort((a2, b) => b.count - a2.count);
+  return out.sort((a, b) => b.count - a.count);
 }
 var f1 = (n) => Math.round(n * 10) / 10;
-function metricsFor(index2, t, windowSec = 30, qualityOk = true) {
-  const t02 = Math.max(index2.frames[0]?.t ?? 0, t - windowSec);
-  const t1 = Math.min(index2.frames[index2.frames.length - 1]?.t ?? 0, t);
-  const w2 = windowMetrics(index2, t02, t1);
+function metricsFor(index, t, windowSec = 30, qualityOk = true) {
+  const t0 = Math.max(index.frames[0]?.t ?? 0, t - windowSec);
+  const t1 = Math.min(index.frames[index.frames.length - 1]?.t ?? 0, t);
+  const w = windowMetrics(index, t0, t1);
   const badge = (n) => !qualityOk ? "low" : n === null ? "low" : "approx";
   const cards = [
     {
       key: "team_width",
       label: "\uD300 \uAC00\uB85C \uD3ED (\uC218\uBE44\uD300)",
-      value: w2.B ? f1(w2.B.width) : null,
+      value: w.B ? f1(w.B.width) : null,
       unit: "m",
-      badge: badge(w2.B ? w2.B.width : null),
-      hint: `\uD654\uBA74 x \uBC94\uC704 \xD7 105m \xB7 ${t02.toFixed(0)}\u2013${t1.toFixed(0)}\uCD08 \uD3C9\uADE0`
+      badge: badge(w.B ? w.B.width : null),
+      hint: `\uD654\uBA74 x \uBC94\uC704 \xD7 105m \xB7 ${t0.toFixed(0)}\u2013${t1.toFixed(0)}\uCD08 \uD3C9\uADE0`
     },
     {
       key: "team_depth",
       label: "\uD300 \uC138\uB85C \uAE4A\uC774 (\uC218\uBE44\uD300)",
-      value: w2.B ? f1(w2.B.depth) : null,
+      value: w.B ? f1(w.B.depth) : null,
       unit: "m",
-      badge: badge(w2.B ? w2.B.depth : null),
+      badge: badge(w.B ? w.B.depth : null),
       hint: "\uD654\uBA74 y \uBC94\uC704 \xD7 68m (\uADFC\uC0AC)"
     },
     {
       key: "compactness",
       label: "Compactness (\uC218\uBE44\uD300)",
-      value: w2.B ? f1(w2.B.compact) : null,
+      value: w.B ? f1(w.B.compact) : null,
       unit: "m",
-      badge: badge(w2.B ? w2.B.compact : null),
+      badge: badge(w.B ? w.B.compact : null),
       hint: "\uC120\uC218 \uAC04 \uD3C9\uADE0 \uAC70\uB9AC \xB7 \uB0AE\uC744\uC218\uB85D \uC751\uC9D1"
     },
     {
       key: "line_gap",
       label: "\uB77C\uC778 \uB2E8\uC808 \uC9C0\uC218 (\uC218\uBE44\uD300)",
-      value: w2.B ? f1(w2.B.lineGap) : null,
+      value: w.B ? f1(w.B.lineGap) : null,
       unit: "m",
-      badge: badge(w2.B ? w2.B.lineGap : null),
+      badge: badge(w.B ? w.B.lineGap : null),
       hint: "\uAC00\uB85C \uC815\uB82C\uC5D0\uC11C \uAC00\uC7A5 \uD070 \uB77C\uC778 \uAC04 \uAC04\uACA9"
     },
     {
       key: "block_height",
       label: "\uC218\uBE44 \uBE14\uB85D \uB192\uC774 (\uC218\uBE44\uD300)",
-      value: w2.B ? f1(w2.B.blockX) : null,
+      value: w.B ? f1(w.B.blockX) : null,
       unit: "m",
-      badge: badge(w2.B ? w2.B.blockX : null),
+      badge: badge(w.B ? w.B.blockX : null),
       hint: "\uAC00\uC7A5 \uAE4A\uC740 5\uBA85\uC758 \uD3C9\uADE0 x \xB7 \uB0AE\uC744\uC218\uB85D \uB0B4\uB824\uC549\uC74C"
     },
     {
       key: "our_block_height",
       label: "\uC218\uBE44 \uBE14\uB85D \uB192\uC774 (\uC6B0\uB9AC\uD300)",
-      value: w2.A ? f1(w2.A.blockX) : null,
+      value: w.A ? f1(w.A.blockX) : null,
       unit: "m",
-      badge: badge(w2.A ? w2.A.blockX : null),
+      badge: badge(w.A ? w.A.blockX : null),
       hint: "A\uD300 \uAE30\uC900 \xB7 \uAC19\uC740 \uBC29\uC2DD"
     }
   ];
-  return { cards, window: w2 };
+  return { cards, window: w };
 }
 
 // src/lib/rules.ts
 var r1 = (n) => Math.round(n * 10) / 10;
 var clock = (t) => `${Math.floor(t / 60)}:${Math.floor(t % 60).toString().padStart(2, "0")}`;
-function windows(index2) {
-  const start = index2.frames[0]?.t ?? 0;
-  const end = index2.frames[index2.frames.length - 1]?.t ?? 0;
+function windows(index) {
+  const start = index.frames[0]?.t ?? 0;
+  const end = index.frames[index.frames.length - 1]?.t ?? 0;
   const out = [];
   const step = 15;
   const span = 30;
   for (let t = start; t + 5 <= end; t += step) {
-    out.push({ t0: t, t1: Math.min(end, t + span), m: windowMetrics(index2, t, Math.min(end, t + span)) });
+    out.push({ t0: t, t1: Math.min(end, t + span), m: windowMetrics(index, t, Math.min(end, t + span)) });
   }
   return out;
 }
 function longestRun(ws, pred) {
   let best = [];
   let cur = [];
-  for (const w2 of ws) {
-    if (pred(w2)) {
-      cur.push(w2);
+  for (const w of ws) {
+    if (pred(w)) {
+      cur.push(w);
       if (cur.length > best.length) best = [...cur];
     } else cur = [];
   }
   return best;
 }
-function analyze(index2, quality, identity) {
+function analyze(index, quality, identity) {
   const insights = [];
   const scenes = [];
-  const ws = windows(index2);
+  const ws = windows(index);
   const our = "A";
   const opp = "B";
   const dataOk = quality.slotCoverage >= 0.6 && quality.frameCoverage >= 0.6;
@@ -1693,7 +1694,7 @@ function analyze(index2, quality, identity) {
     return scene;
   };
   if (!dataOk) {
-    const s = addScene(index2.frames[Math.floor(index2.frames.length / 2)]?.t ?? 0, "\uB370\uC774\uD130 \uBCF4\uAC15 \uD544\uC694 \uC9C0\uC810", "note");
+    const s = addScene(index.frames[Math.floor(index.frames.length / 2)]?.t ?? 0, "\uB370\uC774\uD130 \uBCF4\uAC15 \uD544\uC694 \uC9C0\uC810", "note");
     insights.push({
       id: "ins_quality",
       layer: "observation",
@@ -1703,16 +1704,16 @@ function analyze(index2, quality, identity) {
       confidence: "low"
     });
   }
-  const narrowRun = longestRun(ws, (w2) => !!w2.m.A && w2.m.A.cx < 45 && w2.m.A.width < 25 && w2.m.A.n >= 4);
+  const narrowRun = longestRun(ws, (w) => !!w.m.A && w.m.A.cx < 45 && w.m.A.width < 25 && w.m.A.n >= 4);
   if (narrowRun.length >= 2) {
-    const w2 = narrowRun.reduce((a2, b) => (b.m.A?.width ?? 99) < (a2.m.A?.width ?? 99) ? b : a2);
-    const width = w2.m.A?.width ?? 0;
-    const midT = Math.round((w2.t0 + w2.t1) / 2);
+    const w = narrowRun.reduce((a, b) => (b.m.A?.width ?? 99) < (a.m.A?.width ?? 99) ? b : a);
+    const width = w.m.A?.width ?? 0;
+    const midT = Math.round((w.t0 + w.t1) / 2);
     const s = addScene(midT, `\uBE4C\uB4DC\uC5C5 \uD3ED ${r1(width)}m \uAD6C\uAC04`);
     insights.push({
       id: "ins_width",
       layer: "observation",
-      text: `${clock(narrowRun[0].t0)}\u2013${clock(narrowRun[narrowRun.length - 1].t1)} \uAD6C\uAC04 \uC6B0\uB9AC \uD300 \uD3C9\uADE0 \uAC00\uB85C \uD3ED\uC774 ${r1(width)}m\uB85C, \uD6C4\uBC29(\uD3C9\uADE0 x ${r1(w2.m.A?.cx ?? 0)}m)\uC5D0\uC11C \uC881\uAC8C \uC11C \uC788\uC5C8\uC2B5\uB2C8\uB2E4(\uAD00\uCE21 ${w2.m.A?.n.toFixed(1)}\uBA85/\uD504\uB808\uC784).`,
+      text: `${clock(narrowRun[0].t0)}\u2013${clock(narrowRun[narrowRun.length - 1].t1)} \uAD6C\uAC04 \uC6B0\uB9AC \uD300 \uD3C9\uADE0 \uAC00\uB85C \uD3ED\uC774 ${r1(width)}m\uB85C, \uD6C4\uBC29(\uD3C9\uADE0 x ${r1(w.m.A?.cx ?? 0)}m)\uC5D0\uC11C \uC881\uAC8C \uC11C \uC788\uC5C8\uC2B5\uB2C8\uB2E4(\uAD00\uCE21 ${w.m.A?.n.toFixed(1)}\uBA85/\uD504\uB808\uC784).`,
       metricRefs: ["team_width"],
       sceneRefs: [s.id],
       confidence: approx
@@ -1734,17 +1735,17 @@ function analyze(index2, quality, identity) {
       confidence: approx
     });
   }
-  const widthSeries = ws.map((w2) => ({ t: (w2.t0 + w2.t1) / 2, v: w2.m.A?.width ?? null })).filter((x) => x.v !== null);
+  const widthSeries = ws.map((w) => ({ t: (w.t0 + w.t1) / 2, v: w.m.A?.width ?? null })).filter((x) => x.v !== null);
   if (widthSeries.length >= 4) {
-    const widest = widthSeries.reduce((a2, b) => b.v > a2.v ? b : a2);
-    const tightest = widthSeries.reduce((a2, b) => b.v < a2.v ? b : a2);
+    const widest = widthSeries.reduce((a, b) => b.v > a.v ? b : a);
+    const tightest = widthSeries.reduce((a, b) => b.v < a.v ? b : a);
     const swing = r1(widest.v - tightest.v);
     if (swing >= 18) {
       const s = addScene(Math.round(tightest.t), `\uD3ED\uC774 \uC881\uC544\uC9C4 ${r1(tightest.v)}m \uAD6C\uAC04`);
       insights.push({
         id: "ins_width_swing",
         layer: "observation",
-        text: `\uC6B0\uB9AC \uD300 \uAC00\uB85C \uD3ED\uC774 \uAC00\uC7A5 \uB113\uC744 \uB54C ${r1(widest.v)}m(${clock(widest.t)})\uC5D0\uC11C \uAC00\uC7A5 \uC881\uC744 \uB54C ${r1(tightest.v)}m(${clock(tightest.t)})\uAE4C\uC9C0 ${swing}m \uBCC0\uB3D9\uD588\uC2B5\uB2C8\uB2E4. \uD504\uB808\uC784\uB2F9 \uAD00\uCE21\uC774 ${(ws.find((w2) => Math.abs((w2.t0 + w2.t1) / 2 - tightest.t) < 1)?.m.A?.n ?? 0).toFixed(1)}\uBA85\uC774\uB77C \uD3ED \uAC12\uC740 \uAC80\uCD9C \uB204\uB77D\uC5D0 \uD754\uB4E4\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.`,
+        text: `\uC6B0\uB9AC \uD300 \uAC00\uB85C \uD3ED\uC774 \uAC00\uC7A5 \uB113\uC744 \uB54C ${r1(widest.v)}m(${clock(widest.t)})\uC5D0\uC11C \uAC00\uC7A5 \uC881\uC744 \uB54C ${r1(tightest.v)}m(${clock(tightest.t)})\uAE4C\uC9C0 ${swing}m \uBCC0\uB3D9\uD588\uC2B5\uB2C8\uB2E4. \uD504\uB808\uC784\uB2F9 \uAD00\uCE21\uC774 ${(ws.find((w) => Math.abs((w.t0 + w.t1) / 2 - tightest.t) < 1)?.m.A?.n ?? 0).toFixed(1)}\uBA85\uC774\uB77C \uD3ED \uAC12\uC740 \uAC80\uCD9C \uB204\uB77D\uC5D0 \uD754\uB4E4\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.`,
         metricRefs: ["team_width"],
         sceneRefs: [s.id],
         confidence: approx
@@ -1759,11 +1760,11 @@ function analyze(index2, quality, identity) {
       });
     }
   }
-  const gapRun = longestRun(ws, (w2) => (w2.m.A?.lineGap ?? 0) > 12);
+  const gapRun = longestRun(ws, (w) => (w.m.A?.lineGap ?? 0) > 12);
   if (gapRun.length >= 2) {
-    const w2 = gapRun.reduce((a2, b) => (b.m.A?.lineGap ?? 0) > (a2.m.A?.lineGap ?? 0) ? b : a2);
-    const gap = w2.m.A?.lineGap ?? 0;
-    const s = addScene(Math.round((w2.t0 + w2.t1) / 2), `\uB77C\uC778 \uB2E8\uC808 ${r1(gap)}m`);
+    const w = gapRun.reduce((a, b) => (b.m.A?.lineGap ?? 0) > (a.m.A?.lineGap ?? 0) ? b : a);
+    const gap = w.m.A?.lineGap ?? 0;
+    const s = addScene(Math.round((w.t0 + w.t1) / 2), `\uB77C\uC778 \uB2E8\uC808 ${r1(gap)}m`);
     insights.push({
       id: "ins_linegap",
       layer: "observation",
@@ -1789,11 +1790,11 @@ function analyze(index2, quality, identity) {
       confidence: approx
     });
   }
-  const blockSeries = ws.map((w2) => ({ t: (w2.t0 + w2.t1) / 2, v: w2.m.A?.blockX ?? null })).filter((x) => x.v !== null);
+  const blockSeries = ws.map((w) => ({ t: (w.t0 + w.t1) / 2, v: w.m.A?.blockX ?? null })).filter((x) => x.v !== null);
   if (blockSeries.length >= 4) {
-    const avgBlock = blockSeries.reduce((a2, b) => a2 + b.v, 0) / blockSeries.length;
-    const lowest = blockSeries.reduce((a2, b) => b.v < a2.v ? b : a2);
-    const highest = blockSeries.reduce((a2, b) => b.v > a2.v ? b : a2);
+    const avgBlock = blockSeries.reduce((a, b) => a + b.v, 0) / blockSeries.length;
+    const lowest = blockSeries.reduce((a, b) => b.v < a.v ? b : a);
+    const highest = blockSeries.reduce((a, b) => b.v > a.v ? b : a);
     if (lowest.v < avgBlock - 8 && lowest.v < 45) {
       const s = addScene(Math.round(lowest.t), `\uBE14\uB85D \uD558\uAC15 ${r1(lowest.v)}m`);
       const drop = r1(avgBlock - lowest.v);
@@ -1808,7 +1809,7 @@ function analyze(index2, quality, identity) {
       insights.push({
         id: "ins_block_h",
         layer: "hypothesis",
-        text: `\uBE14\uB85D\uC774 \uB0B4\uB824\uAC04 \uAD6C\uAC04\uC740 \uC0C1\uB300\uC5D0\uAC8C \uACF5\uC744 \uB0B4\uC900 \uC2DC\uAC04\uB300\uC77C \uAC00\uB2A5\uC131\uC774 \uC788\uC2B5\uB2C8\uB2E4(\uBCFC \uC18C\uC720 \uB370\uC774\uD130 \uC5C6\uC74C \u2192 \uCD94\uC815). \uAC19\uC740 \uC2DC\uAC04\uB300 \uC0C1\uB300 \uAC80\uCD9C \uBE44\uC911\uC740 ${Math.round((ws.find((w2) => Math.abs((w2.t0 + w2.t1) / 2 - lowest.t) < 1)?.m.possB ?? 0.5) * 100)}%\uC600\uC2B5\uB2C8\uB2E4.`,
+        text: `\uBE14\uB85D\uC774 \uB0B4\uB824\uAC04 \uAD6C\uAC04\uC740 \uC0C1\uB300\uC5D0\uAC8C \uACF5\uC744 \uB0B4\uC900 \uC2DC\uAC04\uB300\uC77C \uAC00\uB2A5\uC131\uC774 \uC788\uC2B5\uB2C8\uB2E4(\uBCFC \uC18C\uC720 \uB370\uC774\uD130 \uC5C6\uC74C \u2192 \uCD94\uC815). \uAC19\uC740 \uC2DC\uAC04\uB300 \uC0C1\uB300 \uAC80\uCD9C \uBE44\uC911\uC740 ${Math.round((ws.find((w) => Math.abs((w.t0 + w.t1) / 2 - lowest.t) < 1)?.m.possB ?? 0.5) * 100)}%\uC600\uC2B5\uB2C8\uB2E4.`,
         metricRefs: ["block_height"],
         sceneRefs: [s.id],
         confidence: "low"
@@ -1823,14 +1824,14 @@ function analyze(index2, quality, identity) {
       });
     }
   }
-  const grid2 = heatGrid(index2.rows, our, 12, 8);
-  const ranked = grid2.values.map((v, i) => ({ v, i })).sort((a2, b) => b.v - a2.v).slice(0, 3);
+  const grid = heatGrid(index.rows, our, 12, 8);
+  const ranked = grid.values.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v).slice(0, 3);
   const lanes = ranked.map((c) => Math.floor(c.i / 12));
   const sameLane = lanes.every((l) => l === lanes[0]);
   if (sameLane && ranked[0].v > 0.06) {
     const laneName = lanes[0] === 0 ? "\uC624\uB978\uCABD \uCE21\uBA74" : lanes[0] === 1 ? "\uC911\uC559" : "\uC67C\uCABD \uCE21\uBA74";
-    const share = ranked.reduce((a2, c) => a2 + c.v, 0) * 100;
-    const peak = index2.frames[Math.floor(index2.frames.length * 0.6)]?.t ?? 0;
+    const share = ranked.reduce((a, c) => a + c.v, 0) * 100;
+    const peak = index.frames[Math.floor(index.frames.length * 0.6)]?.t ?? 0;
     const s = addScene(peak, `\uC810\uC720 \uD3B8\uC911 \xB7 ${laneName}`);
     insights.push({
       id: "ins_space",
@@ -1861,7 +1862,7 @@ function analyze(index2, quality, identity) {
       confidence: approx
     });
   }
-  const metricsSample = metricsFor(index2, (index2.frames[0]?.t ?? 0) + Math.min(60, index2.duration), 30, dataOk);
+  const metricsSample = metricsFor(index, (index.frames[0]?.t ?? 0) + Math.min(60, index.duration), 30, dataOk);
   const summary = [];
   const pick = (id) => insights.find((i) => i.id === id && i.layer === "observation");
   const shape = pick("ins_shape");
@@ -1871,12 +1872,12 @@ function analyze(index2, quality, identity) {
   summary.push(
     `\uC774 \uB370\uC774\uD130\uB294 ${quality.rows.toLocaleString()}\uD589 \xB7 ${quality.frames.toLocaleString()}\uD504\uB808\uC784 \xB7 Track ID ${quality.trackIds.toLocaleString()}\uAC1C\uC774\uACE0 \uD300 \uAC80\uCD9C \uBE44\uC911\uC740 A ${Math.round(quality.teamCounts.A / quality.rows * 100)}% : B ${Math.round(quality.teamCounts.B / quality.rows * 100)}%\uC785\uB2C8\uB2E4. \uD788\uD2B8\uB9F5\uC740 \uD300\uBCC4 \uC815\uADDC\uD654\uB85C \uC77D\uACE0, \uAC1C\uC778 \uD310\uB2E8\uC740 \uC218\uB3D9 \uC2DD\uBCC4\uD45C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.`
   );
-  const cards = playerCardsFrom(index2, identity, scenes);
+  const cards = playerCardsFrom(index, identity, scenes);
   return { insights, scenes, summary: summary.slice(0, 3), playerCards: cards };
 }
-function playerCardsFrom(index2, identity, scenes) {
+function playerCardsFrom(index, identity, scenes) {
   const byId = /* @__PURE__ */ new Map();
-  for (const r of index2.rows) {
+  for (const r of index.rows) {
     let s = byId.get(r.id);
     if (!s) {
       s = { id: r.id, n: 0, sx: 0, sy: 0, dist: 0, lastX: r.x, lastY: r.y, lastT: r.t };
@@ -1894,7 +1895,7 @@ function playerCardsFrom(index2, identity, scenes) {
     s.lastY = r.y;
     s.lastT = r.t;
   }
-  const list = [...byId.values()].sort((a2, b) => b.n - a2.n).slice(0, 6);
+  const list = [...byId.values()].sort((a, b) => b.n - a.n).slice(0, 6);
   const sceneRef = scenes[0]?.id ? [scenes[0].id] : [];
   return list.map((s, rank) => {
     const ident = identity[String(s.id)];
@@ -1914,80 +1915,144 @@ function playerCardsFrom(index2, identity, scenes) {
 }
 
 // test/core.test.ts
-var csv = fs.readFileSync("./public/../test/full.csv", "utf8");
-var lines = csv.split(/\r?\n/).filter(Boolean);
-var header = lines[0].replace(/^\uFEFF/, "").split(",");
-var idx = (name) => header.indexOf(name);
-var rows = [];
-var labelCount = /* @__PURE__ */ new Map();
-for (const line of lines.slice(1)) {
-  const c = line.split(",");
-  const x = Number(c[idx("x_norm")]);
-  const y = Number(c[idx("y_norm")]);
-  if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-  const label = c[idx("team")] ?? "";
-  labelCount.set(label, (labelCount.get(label) ?? 0) + 1);
-  rows.push({
-    frame: Number(c[idx("frame")]),
-    t: Number(c[idx("time_sec")]),
-    id: Math.round(Number(c[idx("track_id")])),
-    x,
-    y,
-    conf: Number(c[idx("confidence")]),
-    team: normalizeTeamLabel(label),
-    raw: label
-  });
+function loadCsv(file) {
+  const csv = fs.readFileSync(file, "utf8");
+  const lines = csv.split(/\r?\n/).filter(Boolean);
+  const header = lines[0].replace(/^\uFEFF/, "").split(",");
+  const idx = (name) => header.indexOf(name);
+  const rows = [];
+  const labelCount = /* @__PURE__ */ new Map();
+  for (const line of lines.slice(1)) {
+    const c = line.split(",");
+    const x = Number(c[idx("x_norm")]);
+    const y = Number(c[idx("y_norm")]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const label = c[idx("team")] ?? "";
+    labelCount.set(label, (labelCount.get(label) ?? 0) + 1);
+    rows.push({
+      frame: Number(c[idx("frame")]),
+      t: Number(c[idx("time_sec")]),
+      id: Math.round(Number(c[idx("track_id")])),
+      x,
+      y,
+      conf: Number(c[idx("confidence")]),
+      team: normalizeTeamLabel(label),
+      raw: label
+    });
+  }
+  rows.sort((a, b) => a.t - b.t || a.frame - b.frame);
+  return { rows, labelCount };
 }
-rows.sort((a2, b) => a2.t - b.t || a2.frame - b.frame);
-var q = buildQuality(rows, labelCount);
-var checks = [
-  ["rows 59,758", q.rows === 59758, String(q.rows)],
-  ["frames 6,125", q.frames === 6125, String(q.frames)],
-  ["ids 1,565", q.trackIds === 1565, String(q.trackIds)],
-  ["bias 67", q.teamBias === 67, String(q.teamBias)],
-  ["mean conf 0.59", Math.abs(q.meanConf - 0.594) < 0.01, q.meanConf.toFixed(3)],
-  ["mean per frame 9.8", Math.abs(q.meanPerFrame - 9.8) < 0.1, q.meanPerFrame.toFixed(2)],
-  ["median per id 23", q.medianPerId === 23, String(q.medianPerId)],
-  ["duration 536.7", Math.abs(q.duration - 536.67) < 0.1, q.duration.toFixed(2)],
-  ["team counts", q.teamCounts.A === 40211 && q.teamCounts.B === 19547, JSON.stringify(q.teamCounts)],
-  ["warnings exist", q.warnings.length >= 2, String(q.warnings.length)]
-];
-var t0 = Date.now();
-var index = buildIndex(rows);
-var buildMs = Date.now() - t0;
-var m = metricsFor(index, 300, 30);
-var w = windowMetrics(index, 240, 300);
-var grid = heatGrid(rows, "B", 12, 8, 0, 536);
-var stats = playerStats(rows);
-var a = analyze(index, q, {});
-checks.push(
-  ["index frames", index.frames.length === 6125, String(index.frames.length)],
-  ["timeline buckets", index.timeline.length === 18, String(index.timeline.length)],
-  ["metric cards 6", m.cards.length === 6, String(m.cards.length)],
-  ["cards numeric", m.cards.filter((c) => c.value !== null).length >= 4, m.cards.map((c) => c.value).join(",")],
-  ["window metrics samples", w.samples > 0, String(w.samples)],
-  ["grid 96 cells", grid.values.length === 96, String(grid.values.length)],
-  ["grid normalized ~1", Math.abs(grid.values.reduce((x, y) => x + y, 0) - 1) < 1e-9, grid.values.reduce((x, y) => x + y, 0).toFixed(4)],
-  ["player stats sorted", stats.length === 1565 && stats[0].count >= stats[1].count, String(stats.length)],
-  ["insights have evidence", a.insights.every((i) => i.metricRefs.length + i.sceneRefs.length > 0), String(a.insights.length)],
-  ["scenes exist", a.scenes.length >= 3, String(a.scenes.length)],
-  ["summary 3 lines", a.summary.length === 3, String(a.summary.length)],
-  ["player cards", a.playerCards.length === 6, String(a.playerCards.length)],
-  ["build < 3s", buildMs < 3e3, `${buildMs}ms`]
-);
-var bad = 0;
-for (const [name, ok, detail] of checks) {
-  if (!ok) bad++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}  (${detail})`);
+function report(checks, title) {
+  let bad = 0;
+  console.log(`
+=== ${title} ===`);
+  for (const [name, ok, detail] of checks) {
+    if (!ok) bad++;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${name}  (${detail})`);
+  }
+  return bad;
 }
-console.log("\n--- summary ---");
-a.summary.forEach((s) => console.log("\u2022", s));
-console.log("\n--- insights ---");
-for (const i of a.insights) console.log(`[${i.layer}] ${i.text.slice(0, 120)}\u2026 refs=${i.metricRefs}/${i.sceneRefs}`);
-console.log("\n--- cards ---");
-a.playerCards.slice(0, 3).forEach((c) => console.log(c.player, "|", c.praise.slice(0, 70)));
+var failures = 0;
+var samplePath = path.resolve("public/sample-detections.csv");
+if (fs.existsSync(samplePath)) {
+  const { rows, labelCount } = loadCsv(samplePath);
+  const q = buildQuality(rows, labelCount);
+  const index = buildIndex(rows);
+  const m = metricsFor(index, 60, 30);
+  const grid = heatGrid(rows, "A", 12, 8, 0, 95);
+  const stats = playerStats(rows);
+  const a = analyze(index, q, {});
+  failures += report(
+    [
+      ["sample rows > 0", q.rows > 0, String(q.rows)],
+      ["sample frames > 0", q.frames > 0, String(q.frames)],
+      ["sample conf in 0..1", q.meanConf > 0 && q.meanConf <= 1, q.meanConf.toFixed(3)],
+      ["sample index frames", index.frames.length === q.frames, String(index.frames.length)],
+      ["sample metric cards 6", m.cards.length === 6, String(m.cards.length)],
+      ["sample grid 96 cells", grid.values.length === 96, String(grid.values.length)],
+      [
+        "sample grid normalized ~1",
+        Math.abs(grid.values.reduce((x, y) => x + y, 0) - 1) < 1e-9,
+        grid.values.reduce((x, y) => x + y, 0).toFixed(4)
+      ],
+      ["sample player stats > 0", stats.length > 0, String(stats.length)],
+      ["sample insights have evidence", a.insights.every((i) => i.metricRefs.length + i.sceneRefs.length > 0), String(a.insights.length)],
+      ["sample summary 3 lines", a.summary.length === 3, String(a.summary.length)]
+    ],
+    "demo match (public/sample-detections.csv)"
+  );
+} else {
+  console.log(`
+=== demo match ===
+SKIP  ${samplePath} not found`);
+}
+var realCandidates = [
+  process.env.TACTIQ_CSV,
+  path.resolve("../downloads/tactiq_0_5_filtered_detections.csv"),
+  path.resolve("test/full.csv")
+  // local-only convenience; ignored by git
+].filter((p) => Boolean(p));
+var realPath = realCandidates.find((p) => fs.existsSync(p));
+if (!realPath) {
+  console.log(
+    `
+=== real match ===
+SKIP  real 20-column CSV not found. Looked for:
+` + realCandidates.map((p) => `  - ${p}`).join("\n") + `
+      Set TACTIQ_CSV=/path/to/detections.csv to run the exact-number checks.`
+  );
+} else {
+  console.log(`
+real match CSV: ${realPath}`);
+  const { rows, labelCount } = loadCsv(realPath);
+  const q = buildQuality(rows, labelCount);
+  const checks = [
+    ["rows 59,758", q.rows === 59758, String(q.rows)],
+    ["frames 6,125", q.frames === 6125, String(q.frames)],
+    ["ids 1,565", q.trackIds === 1565, String(q.trackIds)],
+    ["bias 67", q.teamBias === 67, String(q.teamBias)],
+    ["mean conf 0.59", Math.abs(q.meanConf - 0.594) < 0.01, q.meanConf.toFixed(3)],
+    ["mean per frame 9.8", Math.abs(q.meanPerFrame - 9.8) < 0.1, q.meanPerFrame.toFixed(2)],
+    ["median per id 23", q.medianPerId === 23, String(q.medianPerId)],
+    ["duration 536.7", Math.abs(q.duration - 536.67) < 0.1, q.duration.toFixed(2)],
+    ["team counts", q.teamCounts.A === 40211 && q.teamCounts.B === 19547, JSON.stringify(q.teamCounts)],
+    ["warnings exist", q.warnings.length >= 2, String(q.warnings.length)]
+  ];
+  const t0 = Date.now();
+  const index = buildIndex(rows);
+  const buildMs = Date.now() - t0;
+  const m = metricsFor(index, 300, 30);
+  const w = windowMetrics(index, 240, 300);
+  const grid = heatGrid(rows, "B", 12, 8, 0, 536);
+  const stats = playerStats(rows);
+  const a = analyze(index, q, {});
+  checks.push(
+    ["index frames", index.frames.length === 6125, String(index.frames.length)],
+    ["timeline buckets", index.timeline.length === 18, String(index.timeline.length)],
+    ["metric cards 6", m.cards.length === 6, String(m.cards.length)],
+    ["cards numeric", m.cards.filter((c) => c.value !== null).length >= 4, m.cards.map((c) => c.value).join(",")],
+    ["window metrics samples", w.samples > 0, String(w.samples)],
+    ["grid 96 cells", grid.values.length === 96, String(grid.values.length)],
+    ["grid normalized ~1", Math.abs(grid.values.reduce((x, y) => x + y, 0) - 1) < 1e-9, grid.values.reduce((x, y) => x + y, 0).toFixed(4)],
+    ["player stats sorted", stats.length === 1565 && stats[0].count >= stats[1].count, String(stats.length)],
+    ["insights have evidence", a.insights.every((i) => i.metricRefs.length + i.sceneRefs.length > 0), String(a.insights.length)],
+    ["scenes exist", a.scenes.length >= 3, String(a.scenes.length)],
+    ["summary 3 lines", a.summary.length === 3, String(a.summary.length)],
+    ["player cards", a.playerCards.length === 6, String(a.playerCards.length)],
+    ["build < 3s", buildMs < 3e3, `${buildMs}ms`]
+  );
+  failures += report(checks, "real match (exact numbers)");
+  console.log("\n--- summary ---");
+  a.summary.forEach((s) => console.log("\u2022", s));
+  console.log("\n--- insights ---");
+  for (const i of a.insights) console.log(`[${i.layer}] ${i.text.slice(0, 120)}\u2026 refs=${i.metricRefs}/${i.sceneRefs}`);
+  console.log("\n--- cards ---");
+  a.playerCards.slice(0, 3).forEach((c) => console.log(c.player, "|", c.praise.slice(0, 70)));
+}
 console.log(`
-${bad === 0 ? "ALL CHECKS PASSED" : `${bad} CHECK(S) FAILED`}`);
+${failures === 0 ? "ALL CHECKS PASSED" : `${failures} CHECK(S) FAILED`}`);
+if (failures > 0) process.exit(1);
 /*! Bundled license information:
 
 papaparse/papaparse.js:
