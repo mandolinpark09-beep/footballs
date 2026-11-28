@@ -45,6 +45,9 @@ input[type='range']::-webkit-slider-thumb {
 /* report (light theme, print) */
 .report-root {
   color: #18324b;
+  /* keep the navy header and card backgrounds when printed / saved as PDF */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .report-root textarea,
@@ -81,6 +84,9 @@ input[type='range']::-webkit-slider-thumb {
     resize: none !important;
     height: auto !important;
     overflow: visible !important;
+  }
+  .report-root .player-card {
+    break-inside: avoid;
   }
   @page {
     size: A4 portrait;

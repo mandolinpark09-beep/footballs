@@ -167,7 +167,7 @@ export default function Report() {
             <h2 className="text-[13px] font-bold text-navy">선수별 피드백 (칭찬 1 · 개선 1)</h2>
             <div className="mt-1.5 space-y-2">
               {match.editable.playerCards.map((c, i) => (
-                <div key={i} className="rounded-xl border border-paperline bg-white p-2.5">
+                <div key={i} className="player-card rounded-xl border border-paperline bg-white p-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-bold">{maskName(c.player)}</span>
                     <span className="text-[10px] text-inkmuted">관측 기반 · 자동 이름 아님</span>
