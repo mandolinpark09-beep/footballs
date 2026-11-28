@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --sidebar: #111c2e;
+  --card: #142238;
+  --line: #263b58;
+  --text: #edf2f7;
+  --muted: #9fb0c7;
+  --pitch: #146044;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Pretendard, Inter, 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' on;
+}
+
+/* focus visibility (accessibility: visible keyboard focus everywhere) */
+:focus-visible {
+  outline: 2px solid #45b7ff;
+  outline-offset: 2px;
+}
+
+/* range slider touch size */
+input[type='range'] {
+  min-height: 28px;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  cursor: pointer;
+}
+
+/* report (light theme, print) */
+.report-root {
+  color: #18324b;
+}
+
+.report-root textarea,
+.report-root input {
+  color: #18324b;
+  background: #fff;
+}
+
+.report-root .pitch-legend {
+  color: #61758a;
+}
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .report-root {
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .report-root textarea {
+    border: none !important;
+    resize: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}
