@@ -67,6 +67,20 @@ src/components/     Pitch(SVG 축구장) · Timeline · InsightList · MetricCar
 src/pages/          Home · Board · Space · Roster · Report
 ```
 
+## 검증 스크립트
+
+`test/core.test.ts`는 분석 코어(파싱·지표·규칙 엔진)를 헤드리스로 확인합니다.
+
+```bash
+npx esbuild test/core.test.ts --bundle --platform=node --outfile=test/core.test.mjs --format=esm
+node test/core.test.mjs
+```
+
+- 내장 데모(`public/sample-detections.csv`) 스모크 검증은 항상 실행됩니다.
+- 실측 20열 경기 CSV(59,758행)는 **이 저장소에 포함되어 있지 않습니다**(실제 경기 기록이라 히스토리에서 제외).
+  실측 수치 검증까지 돌리려면 `TACTIQ_CSV=/경로/detections.csv node test/core.test.mjs`처럼 파일을 지정하세요.
+  파일이 없으면 해당 부분만 `SKIP`하고 정상 종료합니다.
+
 ## 개인정보
 
 모든 데이터는 브라우저 안(IndexedDB)에만 저장되고 서버로 전송되지 않습니다. 공유하려면 PNG·PDF·CSV로 내보내세요. 이름 숨김(등번호만) 옵션이 리포트에 있습니다.
