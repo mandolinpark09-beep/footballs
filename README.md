@@ -5,7 +5,8 @@
 경기 영상·위치 데이터를 지도자가 바로 쓸 수 있는 **그림과 문장**으로 바꿔 주는 축구 전술 분석 웹앱입니다.
 축구장 105×68 위에 선수 배치·움직임·공간을 다시 그리고, 모든 문장에 근거 수치와 장면(초) 링크를 붙입니다.
 
-- 라이브: https://mandolinpark09-beep.github.io/tactiq/
+- 라이브: https://mandolinpark09-beep.github.io/footballs/
+- 저장소: https://github.com/mandolinpark09-beep/footballs
 - 설계서: [`docs/tactiq-spec.md`](docs/tactiq-spec.md)
 
 ## 이번 버전이 실제로 하는 것
@@ -37,7 +38,7 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173/tactiq/
+npm run dev      # http://localhost:5173/footballs/
 npm run build    # 타입체크 + 프로덕션 빌드 (dist/)
 npm run preview
 ```
