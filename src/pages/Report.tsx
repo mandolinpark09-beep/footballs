@@ -134,7 +134,7 @@ export default function Report() {
                 const f = frameDataAt(match.index, s.t);
                 return (
                   <div key={s.id} className="rounded-xl border border-paperline bg-white p-2">
-                    <div className="overflow-hidden rounded-lg">
+                    <div className="mx-auto max-w-[320px] overflow-hidden rounded-lg">
                       <Pitch
                         points={f.points}
                         indexDuration={match.index.duration}

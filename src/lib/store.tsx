@@ -119,6 +119,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const startSample = useCallback(async () => {
     setError(null);
+    // one built-in sample per device: reopen it instead of storing a duplicate
+    const stored = await idbAll().catch(() => []);
+    const existing = stored.find((m) => m.meta.source === 'sample' && m.meta.fileName === 'sample-detections.csv');
+    if (existing) {
+      past.current = [];
+      future.current = [];
+      setMatch(buildLoaded(existing.meta, existing.rows, existing.quality, existing.editable));
+      setWarnings([]);
+      setSavedAt(existing.meta.updatedAt);
+      return;
+    }
     setProgress({ stage: '샘플 경기 불러오는 중', ratio: 0.15 });
     try {
       const url = `${import.meta.env.BASE_URL}sample-detections.csv`;
