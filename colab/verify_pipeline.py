@@ -407,8 +407,19 @@ def main() -> int:
         raised = True
     check("검출 0개면 ValueError", raised)
 
-    # ---- 4-8. 원클릭 경로
-    print("\n### 12. run_all() 원클릭 경로")
+    # ---- 4-8. 미확정 ID(-1) 행이 있어도 검증이 통과해야 함
+    print("\n### 12. 미확정 track_id(-1) 처리")
+    untracked_df = df.copy()
+    idx = untracked_df.index[:5]
+    untracked_df.loc[idx, "track_id"] = -1
+    with redirect_stdout(io.StringIO()) as untracked_buf:
+        untracked_ok = ns["validate_dataframe"](untracked_df)
+    check("track_id -1 중복이 FAIL이 아님", untracked_ok is True,
+          untracked_buf.getvalue().strip().splitlines()[0])
+    check("미확정 ID 행 수 보고", "미확정 ID 5행" in untracked_buf.getvalue(), "")
+
+    # ---- 4-9. 원클릭 경로
+    print("\n### 13. run_all() 원클릭 경로")
     ns["START_SEC"], ns["END_SEC"] = 0.0, None
     out_dir = Path(ns["OUT_DIR"])
     with redirect_stdout(io.StringIO()) as run_buf:
@@ -419,7 +430,7 @@ def main() -> int:
     check("run_all 출력에 검증 결과", "스키마 검증" in run_buf.getvalue())
 
     # ---- 4-9. 개인정보
-    print("\n### 13. 개인정보 문자열 검사")
+    print("\n### 14. 개인정보 문자열 검사")
     text = NB_PATH.read_text(encoding="utf-8")
     # 저장소에 남기면 안 되는 값은 여기에 적지 않습니다.
     # 프로젝트별 금지어는 실행할 때 환경변수로 넘깁니다: TACTIQ_PRIVATE_TERMS="가|나"
