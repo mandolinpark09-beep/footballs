@@ -5,8 +5,9 @@
 경기 영상·위치 데이터를 지도자가 바로 쓸 수 있는 **그림과 문장**으로 바꿔 주는 축구 전술 분석 웹앱입니다.
 축구장 105×68 위에 선수 배치·움직임·공간을 다시 그리고, 모든 문장에 근거 수치와 장면(초) 링크를 붙입니다.
 
-- 라이브: https://mandolinpark09-beep.github.io/footballs/ — **현재 404**입니다. 저장소가 private이고 GitHub Free 플랜에서는 private 저장소에 Pages를 켤 수 없습니다(활성화 API도 앱 권한 밖). 빌드 산출물은 `gh-pages` 브랜치에 준비되어 있어, GitHub Pro로 바꾸거나 저장소를 public으로 전환한 뒤 Settings → Pages에서 소스를 고르면 바로 공개됩니다.
+- 라이브: https://mandolinpark09-beep.github.io/footballs/ — `gh-pages` 브랜치의 빌드 산출물이 그대로 배포됩니다.
 - 저장소: https://github.com/mandolinpark09-beep/footballs
+- 2.0 첫 조각 — 영상 → CSV: [`colab/tactiq_video_to_csv.ipynb`](colab/tactiq_video_to_csv.ipynb) (무료 Colab GPU)
 - 설계서: [`docs/tactiq-spec.md`](docs/tactiq-spec.md)
 
 ## 이번 버전이 실제로 하는 것
@@ -24,7 +25,7 @@
 | 리포트: 요약 3줄·지표·문제 장면·선수 카드·훈련 드릴·카운트다운 타이머 | ✅ |
 | 내보내기: PNG / 인쇄(PDF) / 지표 CSV / 식별표 CSV | ✅ |
 | 로컬 자동 저장 (IndexedDB) | ✅ 기기 안에만 저장 |
-| 영상 자동 인식(탐지·추적) | ❌ 2.0 로드맵 |
+| 영상 자동 인식(탐지·추적) | 🔜 2.0 — `colab/` 노트북으로 영상 → CSV |
 
 ## 무엇을 하지 않는가 (정직한 경계)
 
@@ -55,6 +56,14 @@ npm run preview
 - 필수: `track_id`, `x_norm`, `y_norm` (없으면 업로드 거부 · 어느 열이 없는지 표시)
 - `time_sec`이 없으면 `frame / 25`로 계산, 좌표는 0~1로 clip
 - `team` 라벨은 `팀 A|team_a|home` → A, `팀 B|team_b|away` → B로 정규화하고, 없으면 `team_cluster`(0/1)를 임의 매핑하며 배지로 알립니다.
+
+## 영상 → CSV (Colab, 2.0 첫 조각)
+
+경기 영상을 넣으면 YOLO11 + ByteTrack으로 선수·공을 추적하고, 유니폼 색으로 두 팀을 나눠 이 앱이 읽는 20열 CSV를 만들어 주는 무료 Colab 노트북이 [`colab/`](colab/)에 있습니다.
+
+- [노트북 열기(Colab)](https://colab.research.google.com/github/mandolinpark09-beep/footballs/blob/main/colab/tactiq_video_to_csv.ipynb) — T4 GPU 런타임 선택 후 위에서부터 실행
+- 로컬 검증: `python colab/verify_pipeline.py` (GPU 없이 합성 영상으로 파이프라인·스키마 확인)
+- 자세한 사용법과 한계: [`colab/README.md`](colab/README.md)
 
 ## 폴더
 

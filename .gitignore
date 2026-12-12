@@ -6,3 +6,6 @@ dist-root
 .vite
 test/full.csv
 test/*.mjs
+
+__pycache__/
+*.pyc
